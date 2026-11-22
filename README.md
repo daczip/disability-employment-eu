@@ -1,7 +1,7 @@
 # Fogyatékosság és foglalkoztatás Európában / Disability and employment in Europe
 
 Kétnyelvű (magyar–angol) dashboard a fogyatékossággal élők becsült foglalkoztatási rátájáról az EU tagállamaiban.
-Egyetlen statikus fájl (`index.html`), külső függőség nélkül.
+Két statikus lap (`index.html`: adatok; `orszagprofilok.html`: a 27 tagállam profilja), külső függőség nélkül.
 
 ## Közzététel GitHub Pages-en
 
@@ -138,6 +138,20 @@ automatikusan Közép-Keletre vált.
   átlag, a színskála és a felső sáv uniós helyezése nem változik.
 - Országprofilok lap: a szűrő a modellszűrővel együtt hat a térképre, az összehasonlító táblára és a mátrixra.
 - A választás a címben is megmarad (`index.html#HU-2025-T-hu-E`, `orszagprofilok.html#HU-hu-E`), és a két lap között átvivődik.
+
+## Arculat, magyar profil és ellenőrzés (2026. november 22.)
+
+- **Arculat:** kék nyitóblokk, három belépő kártya (szakembereknek, munkaadóknak, minden érdeklődőnek), egységes lábléc. A logó 27 saját rajzolású
+  piktogramból álló kör (a fogyatékossági csoportok jelei és a jel nélküli, megváltozott munkaképességű alak), a 27 tagállamra utalva.
+  Az oldal független szakmai összeállítás, nem hivatalos uniós felület.
+- **Magyar profil:** a törzsszöveg forrással igazolt tényeket közöl; a szerző értékelése, a 2027-es módosítás várható hatásai és a javaslatok
+  külön, névvel jelölt blokkban állnak („A szerző értékelése”). A 2027-es összegek a 347 000 Ft-os minimálbérrel számolnak
+  (a T/927. és T/932. javaslat a lezáráskor még nem volt kihirdetve).
+- **Ellenőrzés a közzététel előtt:** az adatpillanatkép a letöltött Eurostat-fájlokból újragenerálva azonos; az élő Eurostat API-val
+  3 360 érték (foglalkoztatási ráta és különbség) összevetve, eltérés nélkül. A 27 profil számai az EDE-országjelentések szövegével és a
+  nemzeti forrásjegyzetekkel gépileg összevetve; a nemzeti célok az EDE-szintézisjelentéssel (javítva: Franciaország, Magyarország).
+  259 külső hivatkozás elérhetőségi próbája: 2 litván oldal botvédelem miatt nem volt ellenőrizhető, a werk.nl karbantartás alatt állt.
+  Mindkét lap mind a 27 országgal, két nyelven, világos és sötét módban hibamentes (axe, WCAG 2.2 AA), 360 px-en nincs vízszintes görgetés.
 
 ## Audit (2026. november 15.)
 
