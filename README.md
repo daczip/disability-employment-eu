@@ -46,6 +46,8 @@ számolt rátáival összevetve 187 ország-évben: a becslés átlagosan +0,66 
 1,32, 90. percentilise 3,38 pont. Enyhén korlátozottak: +0,40; súlyosan korlátozottak: +1,64 (90. percentilis 5,42).
 Magyarország: átlagosan +1,2 (−0,3 és +2,6 között). A legnagyobb eltérés (DK 2019, +10,2) közelítő „a” jelzésű érték.
 Ezek a számok egyszeri összevetésből származnak, frissítéskor nem számolódnak újra.
+2026. december 2. óta az oldal nem a képlet nyers eredményét, hanem a közölt rátákat mutatja, és a becslést ezekhez
+igazítja; lásd a „Közölt ráták és igazítás” részt.
 
 **Miért nem a munkaerő-felmérés?** Ha a teljes foglalkoztatási rátát az LFS-ből (`lfsi_emp_a`) vennénk
 (d = E − (1 − b) × G), a két felmérés eltérése a becslésbe kerülne: átlagosan +1,9, Magyarországon 2022-ben +5,3
@@ -153,6 +155,37 @@ automatikusan Közép-Keletre vált.
   259 külső hivatkozás elérhetőségi próbája: 2 litván oldal botvédelem miatt nem volt ellenőrizhető, a werk.nl karbantartás alatt állt.
   Mindkét lap mind a 27 országgal, két nyelven, világos és sötét módban hibamentes (axe, WCAG 2.2 AA), 360 px-en nincs vízszintes görgetés.
 
+## Közölt ráták és igazítás (2026. december 2.)
+
+Az Európai Bizottság 2026. novemberi statisztikai jelentése (Grammenos: *European comparative data on persons with
+disabilities – Data 2024*, [doi:10.2838/8819209](https://data.europa.eu/doi/10.2838/8819209)) az EU-SILC mikroadataiból
+országonként közli a fogyatékossággal élő 20–64 évesek foglalkoztatási rátáját (önbevallott gazdasági státusz).
+Az oldal ettől kezdve:
+
+- **ahol van közölt ráta, azt mutatja** (2016–2018: EDE 2025-ös statisztikai jelentése, A1 tábla; 2019–2024: a 2026-os
+  jelentés 58–63. táblája, az EU-27-re a 64. tábla; nemek szerint 2019-től). Az értékek a `data/ede-rates.json`
+  fájlban vannak, a frissítő szkript minden futáskor beágyazza őket (`ref` a pillanatképben);
+- **a többi évre** (jelenleg 2025, az EU-27-re 2016 is) a képlet eredményét országonként a legfeljebb három legközelebbi
+  közölt év átlagos eltérésével tolja el; idősortörés után csak a törés utáni éveket használja. Nemenként, ha nincs közölt
+  érték: az együttes érték ugyanazon évi eltolása + a nemre a közölt években jellemző további eltérés;
+- a fogyatékossággal nem élők és a súlyosság szerinti csoportok rátája továbbra is a mutatott rátából és az Eurostat
+  hivatalos különbségéből adódik (n = d + G).
+
+Miért: a képlet nyers eredménye 239 ország-évben átlagosan +0,8 ponttal tért el a közölt értéktől (tízből kilenc esetben
+3,7 ponton belül), az EU-27 átlagára viszont +2,6 ponttal (2024-ben +5,6), és a nemek sorrendjét az EU-átlagnál
+megfordította. Az igazítás visszamérése: ha egy ismert évet az előző három közölt évből igazítunk, az eltérés 158
+esetből a felében 1,2, tízből kilenc esetben 3,2 ponton belül marad. Ezeket a számokat az oldal futás közben számolja.
+
+Egyéb változások: a vonaldiagramon a becsült évet rombusz jelöli; a táblázatban csillag; a CSV-ben három új oszlop
+(`rate_source`, `formula_result_before_alignment`, `alignment_pp`); a módszertanban új megjegyzések (a különbség
+meghatározása: több mint öt hónap foglalkoztatás a megelőző 12 hónapban; országok összevetése; a két felmérés);
+az országprofilok foglalkoztatási adata ugyanezt a szabályt követi; a magyar profil három új adatot kapott a jelentésből.
+
+**Karbantartás:** új bizottsági jelentés megjelenésekor a `data/ede-rates.json` fájlt kézzel kell bővíteni az új évvel
+(`rates.T`, `rates.F`, `rates.M`), majd a frissítő szkriptet lefuttatni. Ismert sajátosság: a 2026-os jelentés Szlovákia
+2021-es sorában a 2020-as értékeket ismétli, ezért ott az összesített érték a 2025-ös EDE-jelentésből való, nemek szerint
+nincs közölt érték.
+
 ## Audit (2026. november 15.)
 
 A pillanatkép minden értékét független számítással visszaellenőriztük a nyers Eurostat-fájlokból (SILC: 4 582, különbség: 2 520,
@@ -183,4 +216,4 @@ hasonló területtartó vetületben, egyszerűsítve és az `index.html`-be ágy
 
 ## Forrás
 
-Eurostat. A becslés saját számítás, az Eurostat nem felel érte.
+Eurostat; a közölt foglalkoztatási ráták az Európai Bizottság megbízásából készült jelentésekből (lásd fent). A becslés saját számítás, az Eurostat nem felel érte.

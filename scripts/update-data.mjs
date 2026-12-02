@@ -9,6 +9,10 @@
 // (a Eurostat letöltési nevei, pl. estat_lfsa_argaeddl_en.csv, megfelelnek):
 // lfsi_emp_a, hlth_dlm200, hlth_silc_12, hlth_silc_06, demo_pjangroup,
 // lfsa_argaeddl, lfsa_ipgaeddl, lfsa_urgaeddl, lfsa_sup_dl, lfsa_egasdl.
+//
+// A data/ede-rates.json a bizottsági jelentések közölt foglalkoztatási rátáit tartalmazza; ezt a szkript minden futáskor
+// beépíti. Új jelentés megjelenésekor kézzel kell bővíteni. / data/ede-rates.json holds the published employment rates
+// from the Commission's reports; the script embeds it on every run. Extend it by hand when a new report is published.
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -86,7 +90,7 @@ const num = t => (t == null ? null : parseFloat(t));
 const flags = t => (t == null ? '' : t.replace(/^-?[\d.]+/, ''));
 
 // tables: { lfsi_emp_a, hlth_dlm200, hlth_silc_12, demo_pjangroup } -> parsed TSVs
-export function buildSnapshot(tables, updated) {
+export function buildSnapshot(tables, updated, ref = null) {
   const years = tables.lfsi_emp_a.years.filter(y => y >= START);
   const series = {};
   const put = (name, geo, y, v) => {
@@ -200,7 +204,24 @@ export function buildSnapshot(tables, updated) {
     const filled = Object.values(lfs.series[k] ?? {}).filter(a => a.some(v => v != null)).length;
     if (filled < 20) throw new Error(`missing or thin LFS series: ${k} (${filled} countries)`);
   }
-  return { snapshot: { updated, years, series: out, ...(lfs ? { lfs } : {}) }, validation };
+  return { snapshot: { updated, years, series: out, ...(lfs ? { lfs } : {}), ...(ref ? { ref: buildRef(ref, years) } : {}) }, validation };
+}
+
+// Közölt referenciaértékek (data/ede-rates.json): a fogyatékossággal élő 20–64 évesek foglalkoztatási rátája az
+// Európai Bizottság jelentéseiből (EU-SILC mikroadat). Az oldal ezeket mutatja, a többi évre a becslést ezekhez igazítja.
+// Published reference rates (data/ede-rates.json) from the European Commission's reports (EU-SILC microdata).
+// The page shows these where available and shifts the estimate to them for the other years.
+export function buildRef(ref, years) {
+  const out = { sources: ref.sources.map(s => ({ years: s.years, url: s.url })) };
+  for (const sex of ['T', 'M', 'F']) {
+    out[sex] = {};
+    for (const g of GEOS) {
+      const a = years.map(y => { const v = ref.rates?.[sex]?.[y]?.[g]; return typeof v === 'number' && v > 0 && v < 100 ? v : null; });
+      if (a.some(v => v != null)) out[sex][g] = a;
+    }
+  }
+  if (Object.keys(out.T).length < 20) throw new Error('reference rates: fewer than 20 countries in data/ede-rates.json');
+  return out;
 }
 
 // LFS: activity, inactivity and unemployment rates by level of limitation (ages 20–64), labour market slack and
@@ -280,12 +301,14 @@ async function main() {
   const i = args.indexOf('--from');
   const fromDir = i >= 0 ? args[i + 1] : null;
   const tables = await load(fromDir);
-  const { snapshot, validation } = buildSnapshot(tables, new Date().toISOString().slice(0, 10));
+  const ref = JSON.parse(await readFile(new URL('../data/ede-rates.json', import.meta.url), 'utf8'));
+  const { snapshot, validation } = buildSnapshot(tables, new Date().toISOString().slice(0, 10), ref);
   console.log(summarizeValidation(validation));
   console.log(validation.fallback);
   const nApprox = Object.values(snapshot.series['prev.T']).flat().filter(v => v && v.includes(APPROX_FLAG)).length;
   console.log(`${snapshot.years[0]}–${snapshot.years.at(-1)}, ${Object.keys(snapshot.series).length} series, ${nApprox} approximated shares (sex T)`);
   if (snapshot.lfs) console.log(`LFS ${snapshot.lfs.years.join(', ')}: ${Object.keys(snapshot.lfs.series).length} series`);
+  if (snapshot.ref) console.log(`reference rates: ${Object.keys(snapshot.ref.T).length} geos, ${snapshot.years.filter((y, i) => Object.values(snapshot.ref.T).some(a => a[i] != null)).join(', ')}`);
   if (args.includes('--check')) return;
   const file = new URL('../index.html', import.meta.url);
   await writeFile(file, embed(await readFile(file, 'utf8'), snapshot));
